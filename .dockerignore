@@ -1,0 +1,12 @@
+.git
+.idea
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/test-results
+frontend
+docs
+*.md
+!backend/README.md
+.env

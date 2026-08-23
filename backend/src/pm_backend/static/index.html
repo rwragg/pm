@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PM Hello</title>
+    <style>
+      :root {
+        --navy: #032147;
+        --blue: #209dd7;
+        --gray: #888888;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #f7f8fb;
+        color: var(--navy);
+      }
+      main {
+        text-align: center;
+        padding: 2rem;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+      }
+      p {
+        color: var(--gray);
+      }
+      #api-result {
+        margin-top: 1.5rem;
+        color: var(--blue);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hello world</h1>
+      <p>FastAPI static page for scaffolding.</p>
+      <p id="api-result">Loading API...</p>
+    </main>
+    <script>
+      fetch("/api/hello")
+        .then((r) => r.json())
+        .then((data) => {
+          document.getElementById("api-result").textContent =
+            "API says: " + data.message;
+        })
+        .catch(() => {
+          document.getElementById("api-result").textContent =
+            "API call failed";
+        });
+    </script>
+  </body>
+</html>
