@@ -4,7 +4,7 @@ Process: enrich and approve this plan (Part 1), then execute Parts 2–10 one at
 
 Parent requirements: root `AGENTS.md`. Frontend: `frontend/AGENTS.md`. Backend: `backend/AGENTS.md`. Schema: `docs/SCHEMA.md`.
 
-**Progress:** Parts 1–7 approved/implemented. Next: Part 8 (awaiting approval).
+**Progress:** Parts 1–7 approved/implemented. Part 8 implemented (awaiting approval).
 
 ---
 
@@ -243,7 +243,7 @@ Frontend uses board API; persists across refresh.
 - [x] Persist rename / add / edit / delete / move
 - [x] Unit + Playwright green (including refresh persistence)
 - [x] Update `frontend/AGENTS.md` + plan
-- [ ] User approval before Part 8
+- [x] User approval before Part 8
 
 ### Tests
 
@@ -257,7 +257,7 @@ Frontend uses board API; persists across refresh.
 
 ### Status
 
-Implemented. Awaiting user approval before Part 8.
+Approved.
 
 ---
 
@@ -267,23 +267,33 @@ Implemented. Awaiting user approval before Part 8.
 
 OpenRouter + `openai/gpt-oss-120b`; prove with a simple `2+2` test.
 
-### Proposed defaults (confirm when starting)
+### Decisions
 
 - Call OpenRouter from the **backend** using `OPENROUTER_API_KEY` from `.env`
 - Model: `openai/gpt-oss-120b`
-- Minimal test endpoint or pytest that asks `2+2` and asserts a sensible answer (e.g. contains `4`)
+- Official `openai` Python SDK with `base_url=https://openrouter.ai/api/v1`
+- Proof: pytest only (no debug route); always calls live OpenRouter (fails if key missing)
 - No Kanban / structured board updates yet (that is Part 9)
 
 ### Checklist
 
-- [ ] Wire OpenRouter client in backend
-- [ ] Prove connectivity with `2+2` test
-- [ ] Update `backend/AGENTS.md` + plan
+- [x] Wire OpenRouter client in backend
+- [x] Prove connectivity with `2+2` test
+- [x] Update `backend/AGENTS.md` + plan
 - [ ] User approval before Part 9
+
+### Tests
+
+- [x] `tests/test_openrouter.py`: live OpenRouter `2+2` reply contains `4`
+- [x] Existing backend pytest suite still passes
+
+### Success criteria
+
+- Backend can call OpenRouter with `openai/gpt-oss-120b`
 
 ### Status
 
-Not started.
+Implemented. Awaiting user approval before Part 9.
 
 ---
 

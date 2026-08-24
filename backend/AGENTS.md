@@ -21,6 +21,13 @@ Session: Starlette `SessionMiddleware`, cookie name `pm_session`, secret from `S
 - Schema: `users`, `boards` (see `docs/SCHEMA.md`); created if missing
 - Tests use a temp DB via `conftest.py`
 
+## AI (OpenRouter)
+
+- Client in `pm_backend/ai.py` using the official `openai` SDK
+- `base_url=https://openrouter.ai/api/v1`, key from `OPENROUTER_API_KEY`
+- Model: `openai/gpt-oss-120b`
+- Connectivity proven by `tests/test_openrouter.py` (live `2+2` call)
+
 ## Run
 
 ```bash
