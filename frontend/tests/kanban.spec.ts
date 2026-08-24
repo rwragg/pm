@@ -1,13 +1,44 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("loads the kanban board", async ({ page }) => {
+async function loginAsUser(page: Page) {
   await page.goto("/");
+  await expect(page.getByTestId("login-form")).toBeVisible();
+  await page.getByLabel(/username/i).fill("user");
+  await page.getByLabel(/password/i).fill("password");
+  await page.getByRole("button", { name: /sign in/i }).click();
   await expect(page.getByRole("heading", { name: "Kanban Studio" })).toBeVisible();
+}
+
+test("requires login before showing the board", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("login-form")).toBeVisible();
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
+});
+
+test("rejects invalid credentials", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel(/username/i).fill("user");
+  await page.getByLabel(/password/i).fill("wrong");
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page.getByText(/invalid username or password/i)).toBeVisible();
+  await expect(page.getByTestId("login-form")).toBeVisible();
+});
+
+test("logs in and loads the kanban board", async ({ page }) => {
+  await loginAsUser(page);
   await expect(page.locator('[data-testid^="column-"]')).toHaveCount(5);
+  await expect(page.getByText(/signed in as/i)).toBeVisible();
+});
+
+test("logs out and returns to login", async ({ page }) => {
+  await loginAsUser(page);
+  await page.getByRole("button", { name: /log out/i }).click();
+  await expect(page.getByTestId("login-form")).toBeVisible();
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
 });
 
 test("adds a card to a column", async ({ page }) => {
-  await page.goto("/");
+  await loginAsUser(page);
   const firstColumn = page.locator('[data-testid^="column-"]').first();
   await firstColumn.getByRole("button", { name: /add a card/i }).click();
   await firstColumn.getByPlaceholder("Card title").fill("Playwright card");
@@ -17,7 +48,7 @@ test("adds a card to a column", async ({ page }) => {
 });
 
 test("edits a card", async ({ page }) => {
-  await page.goto("/");
+  await loginAsUser(page);
   const card = page.getByTestId("card-card-1");
   await card.getByRole("button", { name: /edit align roadmap themes/i }).click();
   await card.getByLabel("Card title").fill("Edited via e2e");
@@ -26,7 +57,7 @@ test("edits a card", async ({ page }) => {
 });
 
 test("moves a card between columns", async ({ page }) => {
-  await page.goto("/");
+  await loginAsUser(page);
   const card = page.getByTestId("card-card-1");
   const targetColumn = page.getByTestId("column-col-review");
   const cardBox = await card.boundingBox();

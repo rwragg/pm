@@ -4,6 +4,10 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+
+from pm_backend.auth import router as auth_router
+from pm_backend.auth import session_secret
 
 
 def _load_env() -> None:
@@ -39,6 +43,14 @@ def resolve_frontend_dir() -> Path:
 FRONTEND_DIR = resolve_frontend_dir()
 
 app = FastAPI(title="PM Backend")
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=session_secret(),
+    session_cookie="pm_session",
+    same_site="lax",
+    https_only=False,
+)
+app.include_router(auth_router)
 
 
 @app.get("/api/hello")
