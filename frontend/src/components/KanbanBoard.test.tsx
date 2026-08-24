@@ -1,18 +1,44 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import { initialData } from "@/lib/kanban";
 
-const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
+const fetchMock = vi.fn();
+
+const mockBoardOk = () => ({
+  ok: true,
+  status: 200,
+  json: async () => initialData,
+});
 
 describe("KanbanBoard", () => {
-  it("renders five columns", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockImplementation(async (input: RequestInfo, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/api/board") && (!init?.method || init.method === "GET")) {
+        return mockBoardOk();
+      }
+      if (url.includes("/api/board") && init?.method === "PUT") {
+        const body = JSON.parse(String(init.body));
+        return { ok: true, status: 200, json: async () => body };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    });
+  });
+
+  it("renders five columns", async () => {
     render(<KanbanBoard />);
-    expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
+    await waitFor(() => {
+      expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
+    });
   });
 
   it("renames a column", async () => {
     render(<KanbanBoard />);
-    const column = getFirstColumn();
+    const column = await waitFor(() => screen.getAllByTestId(/column-/i)[0]);
     const input = within(column).getByLabelText("Column title");
     await userEvent.clear(input);
     await userEvent.type(input, "New Name");
@@ -21,7 +47,7 @@ describe("KanbanBoard", () => {
 
   it("adds and removes a card", async () => {
     render(<KanbanBoard />);
-    const column = getFirstColumn();
+    const column = await waitFor(() => screen.getAllByTestId(/column-/i)[0]);
     const addButton = within(column).getByRole("button", {
       name: /add a card/i,
     });

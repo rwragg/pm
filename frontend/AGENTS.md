@@ -1,6 +1,6 @@
 # Frontend (Kanban Studio demo)
 
-Pure Next.js client demo. No backend, auth, or persistence. Board state lives in React `useState` seeded from `initialData`.
+Next.js static UI for the PM MVP. Served by FastAPI after `output: "export"`.
 
 ## Stack
 
@@ -8,7 +8,7 @@ Pure Next.js client demo. No backend, auth, or persistence. Board state lives in
 - Tailwind CSS v4 (`src/app/globals.css`)
 - Drag and drop: `@dnd-kit/core` + `@dnd-kit/sortable`
 - Unit tests: Vitest + Testing Library
-- E2E: Playwright (`tests/kanban.spec.ts`, Chromium, `http://127.0.0.1:3000`)
+- E2E: Playwright (`tests/kanban.spec.ts`, Chromium, `http://127.0.0.1:8000`)
 
 ## Commands
 
@@ -29,17 +29,21 @@ type BoardData = { columns: Column[]; cards: Record<string, Card> };
 
 Five fixed columns: Backlog, Discovery, In Progress, Review, Done.
 
-## Gaps vs product AGENTS.md (remaining for later parts)
-
-- No API persistence
-- No AI chat sidebar
-
 ## Auth (Part 4)
 
 - Static app loads `AuthGate`: `/api/me` decides login vs board
 - Login form posts to `/api/login`; logout posts to `/api/logout`
 - Cookie session is HTTP-only (`pm_session`); credentials `user` / `password`
-- Playwright e2e hits FastAPI on `:8000` (builds export, then serves via `scripts/e2e-server.mjs`)
+
+## Board persistence (Part 7)
+
+- `KanbanBoard` loads via `GET /api/board` (`src/lib/board.ts`)
+- Mutations (rename, add/edit/delete/move) call `PUT /api/board`
+- Playwright e2e server uses a temp `DATABASE_PATH`
+
+## Gaps vs product AGENTS.md (remaining for later parts)
+
+- No AI chat sidebar
 
 ## Static export / Docker
 
@@ -50,7 +54,7 @@ Five fixed columns: Backlog, Discovery, In Progress, Review, Done.
 ## Agent notes
 
 - Prefer extending this UI rather than redesigning it.
-- Keep `BoardData` shape stable when wiring the backend unless Part 5 schema decisions require a change.
+- Keep `BoardData` shape stable.
 - Preserve `data-testid` patterns (`column-{id}`, `card-{id}`) used by Playwright.
 - Cards support create, edit, delete, and drag-and-drop.
 - No emojis. Keep changes simple.

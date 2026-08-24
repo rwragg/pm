@@ -186,7 +186,7 @@ Auth-required read/update board API; create DB if missing; backend tests.
 - [x] Auth-required board routes
 - [x] Backend tests (auth, seed, persist, bad columns)
 - [x] Update `backend/AGENTS.md` + plan
-- [ ] User approval before Part 7
+- [x] User approval before Part 7
 
 ### Tests
 
@@ -202,7 +202,7 @@ Auth-required read/update board API; create DB if missing; backend tests.
 
 ### Status
 
-Implemented. Awaiting user approval before Part 7.
+Approved.
 
 ---
 
@@ -211,6 +211,34 @@ Implemented. Awaiting user approval before Part 7.
 ### Goal
 
 Frontend uses board API; persists across refresh.
+
+### Decisions
+
+- `GET /api/board` on board mount; `PUT /api/board` after each mutation
+- Client helpers in `src/lib/board.ts`
+- E2E server uses temp `DATABASE_PATH` for isolation
+
+### Checklist
+
+- [x] Load board from API after login
+- [x] Persist rename / add / edit / delete / move
+- [x] Unit + Playwright green (including refresh persistence)
+- [x] Update `frontend/AGENTS.md` + plan
+- [ ] User approval before Part 8
+
+### Tests
+
+- [x] `npm run test:unit` passes
+- [x] Playwright: board actions + edit survives reload
+- [x] Backend pytest still passes
+
+### Success criteria
+
+- Board changes survive page refresh for the signed-in user
+
+### Status
+
+Implemented. Awaiting user approval before Part 8.
 
 ---
 
