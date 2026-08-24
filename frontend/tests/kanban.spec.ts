@@ -50,10 +50,31 @@ test("adds a card to a column", async ({ page }) => {
 test("edits a card", async ({ page }) => {
   await loginAsUser(page);
   const card = page.getByTestId("card-card-1");
-  await card.getByRole("button", { name: /edit align roadmap themes/i }).click();
+  await card.getByRole("button", { name: /^edit /i }).click();
   await card.getByLabel("Card title").fill("Edited via e2e");
   await card.getByRole("button", { name: /^save$/i }).click();
   await expect(card.getByText("Edited via e2e")).toBeVisible();
+});
+
+test("persists card edits across refresh", async ({ page }) => {
+  await loginAsUser(page);
+  const card = page.getByTestId("card-card-1");
+  await card.getByRole("button", { name: /^edit /i }).click();
+  await card.getByLabel("Card title").fill("Persisted via e2e");
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/board") &&
+        response.request().method() === "PUT" &&
+        response.ok()
+    ),
+    card.getByRole("button", { name: /^save$/i }).click(),
+  ]);
+  await expect(card.getByText("Persisted via e2e")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Kanban Studio" })).toBeVisible();
+  await expect(page.getByTestId("card-card-1").getByText("Persisted via e2e")).toBeVisible();
 });
 
 test("moves a card between columns", async ({ page }) => {

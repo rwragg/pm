@@ -1,4 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,6 +8,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot = path.resolve(__dirname, "..");
 const backendRoot = path.resolve(frontendRoot, "..", "backend");
 const outDir = path.join(frontendRoot, "out");
+const dbPath = path.join(os.tmpdir(), `pm-e2e-${process.pid}.db`);
+
+try {
+  fs.unlinkSync(dbPath);
+} catch {
+  // fresh file is fine
+}
 
 const build = spawnSync("npm", ["run", "build"], {
   cwd: frontendRoot,
@@ -33,6 +42,7 @@ const child = spawn(
     env: {
       ...process.env,
       FRONTEND_DIR: outDir,
+      DATABASE_PATH: dbPath,
       PATH: `${localBin}${path.delimiter}${process.env.PATH || ""}`,
     },
     stdio: "inherit",
@@ -43,6 +53,11 @@ const child = spawn(
 const stop = () => {
   if (!child.killed) {
     child.kill();
+  }
+  try {
+    fs.unlinkSync(dbPath);
+  } catch {
+    // ignore
   }
 };
 
