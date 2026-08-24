@@ -12,13 +12,16 @@ FastAPI service for the Project Management MVP.
 - `GET /api/me` - current user or 401
 - `GET /api/board` - auth-required; returns `BoardData` (seeds demo board on first access)
 - `PUT /api/board` - auth-required; replaces board JSON (fixed five column ids)
+- `GET /api/chat` - auth-required; last 20 chat messages
+- `POST /api/chat` - auth-required; `{message}` -> `{reply, board?}`; may replace board
 
 Session: Starlette `SessionMiddleware`, cookie name `pm_session`, secret from `SESSION_SECRET` (dev default if unset). `get_current_username` in `auth.py` for protected routes.
 
 ## Database
 
 - SQLite at `backend/data/pm.db` by default; override with `DATABASE_PATH`
-- Schema: `users`, `boards` (see `docs/SCHEMA.md`); created if missing
+- Schema: `users`, `boards`, `chat_messages` (see `docs/SCHEMA.md`); created if missing
+- Chat history trimmed to last 20 messages per user
 - Tests use a temp DB via `conftest.py`
 
 ## AI (OpenRouter)
@@ -26,7 +29,9 @@ Session: Starlette `SessionMiddleware`, cookie name `pm_session`, secret from `S
 - Client in `pm_backend/ai.py` using the official `openai` SDK
 - `base_url=https://openrouter.ai/api/v1`, key from `OPENROUTER_API_KEY`
 - Model: `openai/gpt-oss-120b`
+- `chat_kanban` returns JSON `{reply, board}` (`board` null or full `BoardData`)
 - Connectivity proven by `tests/test_openrouter.py` (live `2+2` call)
+- Chat API tested in `tests/test_chat.py` (mocked model)
 
 ## Run
 

@@ -1,6 +1,6 @@
 # SQLite schema (Part 5)
 
-Design only. Part 6 creates the DB and board API. Chat tables are reserved for Part 9.
+Design for Parts 6 and 9. Board API creates `users`/`boards`; Part 9 adds `chat_messages`.
 
 ## Decisions
 
@@ -11,7 +11,7 @@ Design only. Part 6 creates the DB and board API. Chat tables are reserved for P
 | Boards per user | Exactly one (`boards.user_id` unique). |
 | Users | Table present for multi-user future. MVP still authenticates hardcoded `user` / `password`; DB row for `user` is created on first board access. |
 | DB file | SQLite at `backend/data/pm.db` by default; override with `DATABASE_PATH`. Created (with parent dir) if missing. |
-| Chat | Schema reserved below; created/used in Part 9 (last N messages, default 20). |
+| Chat | `chat_messages` created in Part 9; last N messages kept (N = 20). |
 
 ## Tables
 
@@ -44,7 +44,7 @@ No password column for MVP (credentials stay hardcoded in auth).
 | `content` | TEXT NOT NULL | Message text |
 | `created_at` | TEXT NOT NULL | ISO UTC |
 
-Index on `(user_id, created_at)` for “last N” reads. Part 6 may omit creating this table until Part 9.
+Index on `(user_id, created_at)` for “last N” reads. Trimmed to last 20 messages per user after each chat turn.
 
 ## Board JSON (`data`)
 
@@ -92,7 +92,6 @@ CREATE TABLE boards (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Part 9
 CREATE TABLE chat_messages (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
@@ -109,4 +108,4 @@ CREATE INDEX idx_chat_messages_user_created
 
 - Creating the DB file / board API (Part 6 — done)
 - Frontend wiring (Part 7 — done)
-- Chat persistence behavior (Part 9)
+- Chat persistence behavior (Part 9 — done)

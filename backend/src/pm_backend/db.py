@@ -68,6 +68,8 @@ INITIAL_BOARD: dict[str, Any] = {
     },
 }
 
+CHAT_HISTORY_LIMIT = 20
+
 _DDL = """
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
@@ -81,6 +83,17 @@ CREATE TABLE IF NOT EXISTS boards (
   data TEXT NOT NULL,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  role TEXT NOT NULL,
+  content TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_user_created
+  ON chat_messages (user_id, created_at);
 """
 
 
@@ -153,3 +166,50 @@ def put_board(username: str, board: dict[str, Any]) -> dict[str, Any]:
             )
         conn.commit()
     return board
+
+
+def get_chat_messages(username: str, limit: int = CHAT_HISTORY_LIMIT) -> list[dict[str, str]]:
+    with connect() as conn:
+        user_id = _get_or_create_user_id(conn, username)
+        rows = conn.execute(
+            """
+            SELECT role, content FROM chat_messages
+            WHERE user_id = ?
+            ORDER BY created_at DESC, id DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        ).fetchall()
+        conn.commit()
+        messages = [{"role": row["role"], "content": row["content"]} for row in rows]
+        messages.reverse()
+        return messages
+
+
+def append_chat_messages(
+    username: str,
+    messages: list[tuple[str, str]],
+    limit: int = CHAT_HISTORY_LIMIT,
+) -> None:
+    with connect() as conn:
+        user_id = _get_or_create_user_id(conn, username)
+        for role, content in messages:
+            conn.execute(
+                "INSERT INTO chat_messages (user_id, role, content) VALUES (?, ?, ?)",
+                (user_id, role, content),
+            )
+        ids = [
+            int(row["id"])
+            for row in conn.execute(
+                """
+                SELECT id FROM chat_messages
+                WHERE user_id = ?
+                ORDER BY created_at DESC, id DESC
+                """,
+                (user_id,),
+            ).fetchall()
+        ]
+        if len(ids) > limit:
+            for message_id in ids[limit:]:
+                conn.execute("DELETE FROM chat_messages WHERE id = ?", (message_id,))
+        conn.commit()

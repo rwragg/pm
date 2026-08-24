@@ -4,7 +4,7 @@ Process: enrich and approve this plan (Part 1), then execute Parts 2–10 one at
 
 Parent requirements: root `AGENTS.md`. Frontend: `frontend/AGENTS.md`. Backend: `backend/AGENTS.md`. Schema: `docs/SCHEMA.md`.
 
-**Progress:** Parts 1–7 approved/implemented. Part 8 implemented (awaiting approval).
+**Progress:** Parts 1–8 approved/implemented. Part 9 implemented (awaiting approval).
 
 ---
 
@@ -280,7 +280,7 @@ OpenRouter + `openai/gpt-oss-120b`; prove with a simple `2+2` test.
 - [x] Wire OpenRouter client in backend
 - [x] Prove connectivity with `2+2` test
 - [x] Update `backend/AGENTS.md` + plan
-- [ ] User approval before Part 9
+- [x] User approval before Part 9
 
 ### Tests
 
@@ -293,7 +293,7 @@ OpenRouter + `openai/gpt-oss-120b`; prove with a simple `2+2` test.
 
 ### Status
 
-Implemented. Awaiting user approval before Part 9.
+Approved.
 
 ---
 
@@ -303,23 +303,39 @@ Implemented. Awaiting user approval before Part 9.
 
 Chat with board JSON + history; structured reply + optional board update.
 
-### Open questions / proposed defaults
+### Decisions
 
-- Optional full board replacement when the model returns an update (**default: yes**)
-- Persist chat in SQLite `chat_messages`; keep last N messages (**default: 20**)
-- Create `chat_messages` table (see `docs/SCHEMA.md`) in this part
+- Optional full board replacement when the model returns an update (**yes**)
+- Persist chat in SQLite `chat_messages`; keep last N messages (**20**)
+- Create `chat_messages` table in this part
+- Auth-required `GET /api/chat` (history) + `POST /api/chat` (send message)
+- Model returns JSON `{reply, board}` via `response_format=json_object`; validate board with existing `BoardData`
+- When `board` is present, replace stored board via `put_board`
 
 ### Checklist
 
-- [ ] Auth-required chat API accepting message + using current board + history
-- [ ] Structured model response: assistant text + optional full `BoardData`
-- [ ] Persist/trim chat history
-- [ ] Backend tests
+- [x] Auth-required chat API accepting message + using current board + history
+- [x] Structured model response: assistant text + optional full `BoardData`
+- [x] Persist/trim chat history
+- [x] Backend tests
 - [ ] User approval before Part 10
+
+### Tests
+
+- [x] Unauthenticated chat returns 401
+- [x] POST stores history; GET returns it
+- [x] Model board update persists via `put_board`
+- [x] Invalid model board returns 502
+- [x] History trimmed to last 20 messages
+- [x] Existing backend pytest suite still passes
+
+### Success criteria
+
+- Authenticated client can chat; optional board updates persist; history capped at 20
 
 ### Status
 
-Not started.
+Implemented. Awaiting user approval before Part 10.
 
 ---
 

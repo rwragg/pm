@@ -9,6 +9,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from pm_backend.auth import router as auth_router
 from pm_backend.auth import session_secret
 from pm_backend.board import router as board_router
+from pm_backend.chat import router as chat_router
 
 
 def _load_env() -> None:
@@ -53,6 +54,7 @@ app.add_middleware(
 )
 app.include_router(auth_router)
 app.include_router(board_router)
+app.include_router(chat_router)
 
 
 @app.get("/api/hello")
