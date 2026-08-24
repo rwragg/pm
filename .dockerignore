@@ -5,8 +5,11 @@
 **/__pycache__
 **/.pytest_cache
 **/test-results
-frontend
+frontend/out
+frontend/.next
 docs
 *.md
 !backend/README.md
+!frontend/package.json
+!frontend/package-lock.json
 .env

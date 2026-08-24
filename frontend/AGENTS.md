@@ -29,14 +29,22 @@ type BoardData = { columns: Column[]; cards: Record<string, Card> };
 
 Five fixed columns: Backlog, Discovery, In Progress, Review, Done.
 
-## Gaps vs product AGENTS.md
+## Gaps vs product AGENTS.md (remaining for later parts)
 
-- No sign-in, API, persistence, or AI sidebar
-- Cards not editable after create
-- Not configured for static export / Docker yet
+- No sign-in / logout
+- No API persistence
+- No AI chat sidebar
+
+## Static export / Docker
+
+- `next.config.ts` sets `output: "export"` (build writes to `frontend/out`)
+- Docker multi-stage build runs `npm ci` + `npm run build` and copies `out` to `/app/frontend_out`
+- FastAPI serves that directory at `/` (API remains under `/api/*`)
 
 ## Agent notes
 
 - Prefer extending this UI rather than redesigning it.
-- Preserve `data-testid` patterns (`column-{id}`, `card-{id}`).
+- Keep `BoardData` shape stable when wiring the backend unless Part 5 schema decisions require a change.
+- Preserve `data-testid` patterns (`column-{id}`, `card-{id}`) used by Playwright.
+- Cards support create, edit, delete, and drag-and-drop.
 - No emojis. Keep changes simple.
