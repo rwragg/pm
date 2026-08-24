@@ -2,7 +2,9 @@
 
 Process: enrich and approve this plan (Part 1), then execute Parts 2–10 one at a time. **Get explicit user approval before starting each part.** Open questions are listed under the part that owns them; propose a simple default in that part’s plan update if the user has not decided yet.
 
-Parent requirements: root `AGENTS.md`. Frontend demo: `frontend/AGENTS.md`.
+Parent requirements: root `AGENTS.md`. Frontend: `frontend/AGENTS.md`. Backend: `backend/AGENTS.md`. Schema: `docs/SCHEMA.md`.
+
+**Progress:** Parts 1–7 approved/implemented. Next: Part 8 (awaiting approval).
 
 ---
 
@@ -36,7 +38,10 @@ Docker + FastAPI backend that serves a hello-world static page and a simple API,
 
 - Single Docker container only (`pm-app`); FastAPI serves static + API
 - Host port **8000**
-- Tests: pytest for `/api/hello`, `/api/health`, and `/`; curl smoke after start; stop removes container
+- Python package manager: `uv`; app under `backend/`
+- Load project-root `.env` via Docker `--env-file` and `python-dotenv` (`OPENROUTER_API_KEY` reserved for later)
+- Start/stop scripts: `scripts/start|stop` for `.sh`, `.ps1`, `.bat`; stop removes container
+- Tests: pytest for `/api/hello`, `/api/health`, and `/`; curl smoke after start
 
 ### Checklist
 
@@ -57,6 +62,7 @@ Docker + FastAPI backend that serves a hello-world static page and a simple API,
 ### Status
 
 Approved.
+
 ---
 
 ## Part 3: Add in Frontend
@@ -69,7 +75,9 @@ Statically build the existing Next.js Kanban demo and serve it from FastAPI at `
 
 - Treat current `frontend/` as UI source of truth (**yes**)
 - Add minimal card edit in this part (**yes**)
-- Next `output: "export"`; Docker multi-stage builds frontend into `/app/frontend_out`; FastAPI serves it at `/`
+- Next `output: "export"`; build output `frontend/out`
+- Docker multi-stage: Node builds frontend → copy to `/app/frontend_out`; `FRONTEND_DIR` env selects static root
+- FastAPI `StaticFiles(html=True)` serves export at `/` (API under `/api/*`)
 
 ### Checklist
 
@@ -104,9 +112,14 @@ Gate Kanban behind `user` / `password` login with logout.
 
 ### Decisions
 
-- Auth: HTTP-only signed cookie session (`SessionMiddleware`, cookie `pm_session`)
+- Auth: Starlette `SessionMiddleware`; HTTP-only cookie `pm_session`
+- Cookie: `same_site=lax`, `https_only=False` (local MVP)
+- Secret: `SESSION_SECRET` env, dev default `pm-dev-session-secret` if unset
 - Logout: clear server session
-- MVP credentials: `user` / `password`
+- MVP credentials: hardcoded `user` / `password` (not stored in DB)
+- UI: `AuthGate` → `LoginForm` or `KanbanBoard`; client `fetch` with `credentials: "include"`
+- Routes: `POST /api/login`, `POST /api/logout`, `GET /api/me`; helper `get_current_username`
+- Playwright: baseURL `http://127.0.0.1:8000`; `scripts/e2e-server.mjs` builds export and runs uvicorn
 
 ### Checklist
 
@@ -140,8 +153,9 @@ Propose SQLite schema; document in `docs/`; user sign-off before Part 6.
 - Five fixed columns matching demo (`col-backlog` … `col-done`); titles renamable, ids/count fixed
 - Board stored as JSON blob on `boards.data`, shape = frontend `BoardData`
 - One board per user (`boards.user_id` UNIQUE)
-- `users` table for multi-user future; MVP login stays hardcoded; seed `user` + demo board on first access
-- `chat_messages` reserved for Part 9 (last N = 20); Part 6 need not create it yet
+- `users` table for multi-user future; no password column; MVP login stays hardcoded
+- Seed `user` + demo board on first board access (implemented in Part 6)
+- `chat_messages` reserved for Part 9 (last N = 20); not created until Part 9
 - Full schema: `docs/SCHEMA.md`
 
 ### Checklist
@@ -173,11 +187,14 @@ Auth-required read/update board API; create DB if missing; backend tests.
 
 ### Decisions
 
-- SQLite path: `backend/data/pm.db` (override `DATABASE_PATH`)
-- `GET /api/board` + `PUT /api/board`; session auth via `get_current_username`
-- Seed demo `INITIAL_BOARD` on first GET for a user
-- PUT validates fixed column ids (Pydantic); full board replace
+- SQLite path: `backend/data/pm.db` (override `DATABASE_PATH`); gitignored `backend/data/`
+- Schema created on connect via `CREATE TABLE IF NOT EXISTS` (no migration framework)
 - stdlib `sqlite3` only; no ORM
+- `GET /api/board` + `PUT /api/board`; session auth via `get_current_username`
+- Seed demo `INITIAL_BOARD` (same as frontend `initialData`) on first GET for a user
+- PUT: full board replace; Pydantic validates fixed column ids in order; card map keys must match `card.id`
+- Module layout: `pm_backend/db.py`, `pm_backend/board.py`
+- Tests isolate DB with temp `DATABASE_PATH` in `conftest.py`
 
 ### Checklist
 
@@ -214,9 +231,11 @@ Frontend uses board API; persists across refresh.
 
 ### Decisions
 
-- `GET /api/board` on board mount; `PUT /api/board` after each mutation
-- Client helpers in `src/lib/board.ts`
-- E2E server uses temp `DATABASE_PATH` for isolation
+- Client helpers: `frontend/src/lib/board.ts` (`fetchBoard`, `saveBoard`) with `credentials: "include"`
+- `KanbanBoard` loads board via `GET /api/board` on mount (shows loading until ready)
+- After each mutation (rename, add, edit, delete, move): update local state, then `PUT /api/board` (no debounce; last write wins)
+- E2E server sets temp `DATABASE_PATH` for isolation; Playwright waits for successful PUT before reload assertion
+- Note: `reuseExistingServer: true` — stop Docker/`pm-app` on :8000 before e2e if an old image is bound there
 
 ### Checklist
 
@@ -246,7 +265,25 @@ Implemented. Awaiting user approval before Part 8.
 
 ### Goal
 
-OpenRouter + `openai/gpt-oss-120b`; prove with `2+2` test.
+OpenRouter + `openai/gpt-oss-120b`; prove with a simple `2+2` test.
+
+### Proposed defaults (confirm when starting)
+
+- Call OpenRouter from the **backend** using `OPENROUTER_API_KEY` from `.env`
+- Model: `openai/gpt-oss-120b`
+- Minimal test endpoint or pytest that asks `2+2` and asserts a sensible answer (e.g. contains `4`)
+- No Kanban / structured board updates yet (that is Part 9)
+
+### Checklist
+
+- [ ] Wire OpenRouter client in backend
+- [ ] Prove connectivity with `2+2` test
+- [ ] Update `backend/AGENTS.md` + plan
+- [ ] User approval before Part 9
+
+### Status
+
+Not started.
 
 ---
 
@@ -256,10 +293,23 @@ OpenRouter + `openai/gpt-oss-120b`; prove with `2+2` test.
 
 Chat with board JSON + history; structured reply + optional board update.
 
-### Open questions
+### Open questions / proposed defaults
 
-- Optional full board replacement (default)
-- Persist chat in SQLite; last N messages (default 20)
+- Optional full board replacement when the model returns an update (**default: yes**)
+- Persist chat in SQLite `chat_messages`; keep last N messages (**default: 20**)
+- Create `chat_messages` table (see `docs/SCHEMA.md`) in this part
+
+### Checklist
+
+- [ ] Auth-required chat API accepting message + using current board + history
+- [ ] Structured model response: assistant text + optional full `BoardData`
+- [ ] Persist/trim chat history
+- [ ] Backend tests
+- [ ] User approval before Part 10
+
+### Status
+
+Not started.
 
 ---
 
@@ -269,9 +319,29 @@ Chat with board JSON + history; structured reply + optional board update.
 
 Sidebar chat; refresh board when AI returns an update.
 
+### Proposed defaults (confirm when starting)
+
+- Chat UI in a sidebar on the Kanban view (authenticated only)
+- Send user message to Part 9 API; show assistant reply
+- If response includes a board update, replace local board state (and rely on existing persist path / API as designed in Part 9)
+
+### Checklist
+
+- [ ] Sidebar chat UI
+- [ ] Wire to chat API
+- [ ] Apply board update from AI when present
+- [ ] Unit + Playwright coverage for basic chat flow
+- [ ] User approval that MVP is complete
+
+### Status
+
+Not started.
+
 ---
 
 ## Cross-cutting standards
 
 - Simplicity first; minimal README; no emojis
 - Approval gate before each next part
+- Prefer extending existing UI/API rather than redesigning
+- Keep `BoardData` shape stable unless a later part explicitly changes it

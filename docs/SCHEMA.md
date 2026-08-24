@@ -105,9 +105,8 @@ CREATE INDEX idx_chat_messages_user_created
   ON chat_messages (user_id, created_at);
 ```
 
-## Out of scope for Part 5
+## Out of scope for Part 5 (now done in later parts)
 
-- Creating the DB file or migrations (Part 6 — done)
-- Board HTTP API (Part 6 — done)
-- Frontend wiring (Part 7)
+- Creating the DB file / board API (Part 6 — done)
+- Frontend wiring (Part 7 — done)
 - Chat persistence behavior (Part 9)
