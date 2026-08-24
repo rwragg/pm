@@ -2,11 +2,16 @@
 
 FastAPI service for the Project Management MVP.
 
-## Routes (Part 2+)
+## Routes
 
-- `GET /` - Next static export (Kanban Studio) when `FRONTEND_DIR` / `frontend_out` / `frontend/out` exists; otherwise hello HTML fallback
+- `GET /` - Next static export (Kanban Studio) when frontend build present; else hello HTML fallback
 - `GET /api/hello` - `{"message": "hello world"}`
 - `GET /api/health` - `{"status": "ok"}`
+- `POST /api/login` - `{username, password}` -> session cookie (`user` / `password` only)
+- `POST /api/logout` - clears session
+- `GET /api/me` - current user or 401
+
+Session: Starlette `SessionMiddleware`, cookie name `pm_session`, secret from `SESSION_SECRET` (dev default if unset). `get_current_username` in `auth.py` for future protected board routes.
 
 ## Run
 

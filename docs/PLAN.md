@@ -77,7 +77,7 @@ Statically build the existing Next.js Kanban demo and serve it from FastAPI at `
 - [x] Docker build frontend; FastAPI serves at `/`
 - [x] Keep unit + Playwright green
 - [x] Resolve card-edit gap
-- [ ] User approval before Part 4
+- [x] User approval before Part 4
 
 ### Tests
 
@@ -92,7 +92,9 @@ Statically build the existing Next.js Kanban demo and serve it from FastAPI at `
 
 ### Status
 
-Implemented. Awaiting user approval before Part 4.---
+Approved.
+
+---
 
 ## Part 4: Fake user sign-in
 
@@ -100,14 +102,30 @@ Implemented. Awaiting user approval before Part 4.---
 
 Gate Kanban behind `user` / `password` login with logout.
 
-### Open questions
+### Decisions
 
-- Auth: HTTP-only signed cookie session (default)
-- Logout: clear/invalidate server session cookie (default)
+- Auth: HTTP-only signed cookie session (`SessionMiddleware`, cookie `pm_session`)
+- Logout: clear server session
+- MVP credentials: `user` / `password`
 
 ### Checklist
 
-- [ ] Login UI; auth endpoints; tests
+- [x] Login UI at unauthenticated `/`
+- [x] Accept only `user` / `password`
+- [x] After login, show Kanban; logout returns to login
+- [x] Backend `/api/login`, `/api/logout`, `/api/me` (+ `get_current_username` for later board APIs)
+- [ ] User approval before Part 5
+
+### Tests
+
+- [x] Backend auth success/failure/logout
+- [x] Frontend AuthGate unit tests
+- [x] Playwright: gate, bad password, login, logout, board actions
+- [x] Docker smoke: login -> board -> logout
+
+### Status
+
+Implemented. Awaiting user approval before Part 5.
 
 ---
 

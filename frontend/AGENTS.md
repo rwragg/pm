@@ -31,9 +31,15 @@ Five fixed columns: Backlog, Discovery, In Progress, Review, Done.
 
 ## Gaps vs product AGENTS.md (remaining for later parts)
 
-- No sign-in / logout
 - No API persistence
 - No AI chat sidebar
+
+## Auth (Part 4)
+
+- Static app loads `AuthGate`: `/api/me` decides login vs board
+- Login form posts to `/api/login`; logout posts to `/api/logout`
+- Cookie session is HTTP-only (`pm_session`); credentials `user` / `password`
+- Playwright e2e hits FastAPI on `:8000` (builds export, then serves via `scripts/e2e-server.mjs`)
 
 ## Static export / Docker
 
