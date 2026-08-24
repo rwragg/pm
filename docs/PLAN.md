@@ -114,7 +114,7 @@ Gate Kanban behind `user` / `password` login with logout.
 - [x] Accept only `user` / `password`
 - [x] After login, show Kanban; logout returns to login
 - [x] Backend `/api/login`, `/api/logout`, `/api/me` (+ `get_current_username` for later board APIs)
-- [ ] User approval before Part 5
+- [x] User approval before Part 5
 
 ### Tests
 
@@ -125,7 +125,7 @@ Gate Kanban behind `user` / `password` login with logout.
 
 ### Status
 
-Implemented. Awaiting user approval before Part 5.
+Approved.
 
 ---
 
@@ -135,10 +135,33 @@ Implemented. Awaiting user approval before Part 5.
 
 Propose SQLite schema; document in `docs/`; user sign-off before Part 6.
 
-### Open questions
+### Decisions
 
-- Five fixed columns matching demo (default)
-- Board as JSON blob on `boards` row (default)
+- Five fixed columns matching demo (`col-backlog` … `col-done`); titles renamable, ids/count fixed
+- Board stored as JSON blob on `boards.data`, shape = frontend `BoardData`
+- One board per user (`boards.user_id` UNIQUE)
+- `users` table for multi-user future; MVP login stays hardcoded; seed `user` + demo board on first access
+- `chat_messages` reserved for Part 9 (last N = 20); Part 6 need not create it yet
+- Full schema: `docs/SCHEMA.md`
+
+### Checklist
+
+- [x] Resolve open questions with defaults above
+- [x] Document tables, JSON shape, seed, DDL in `docs/SCHEMA.md`
+- [x] Update this plan section
+- [x] User approval before Part 6
+
+### Tests
+
+- [x] N/A (design doc only; Part 6 owns DB creation tests)
+
+### Success criteria
+
+- `docs/SCHEMA.md` is clear enough to implement Part 6 without further schema debate
+
+### Status
+
+Approved.
 
 ---
 
@@ -147,6 +170,39 @@ Propose SQLite schema; document in `docs/`; user sign-off before Part 6.
 ### Goal
 
 Auth-required read/update board API; create DB if missing; backend tests.
+
+### Decisions
+
+- SQLite path: `backend/data/pm.db` (override `DATABASE_PATH`)
+- `GET /api/board` + `PUT /api/board`; session auth via `get_current_username`
+- Seed demo `INITIAL_BOARD` on first GET for a user
+- PUT validates fixed column ids (Pydantic); full board replace
+- stdlib `sqlite3` only; no ORM
+
+### Checklist
+
+- [x] Create DB + `users`/`boards` if missing
+- [x] Implement get/put board persistence
+- [x] Auth-required board routes
+- [x] Backend tests (auth, seed, persist, bad columns)
+- [x] Update `backend/AGENTS.md` + plan
+- [ ] User approval before Part 7
+
+### Tests
+
+- [x] Unauthenticated board requests return 401
+- [x] GET seeds and returns initial board
+- [x] PUT then GET persists changes
+- [x] PUT with wrong columns returns 422
+- [x] Existing hello/health/auth tests still pass
+
+### Success criteria
+
+- Authenticated client can read and update the board in SQLite
+
+### Status
+
+Implemented. Awaiting user approval before Part 7.
 
 ---
 

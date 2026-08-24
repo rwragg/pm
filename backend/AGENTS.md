@@ -10,8 +10,16 @@ FastAPI service for the Project Management MVP.
 - `POST /api/login` - `{username, password}` -> session cookie (`user` / `password` only)
 - `POST /api/logout` - clears session
 - `GET /api/me` - current user or 401
+- `GET /api/board` - auth-required; returns `BoardData` (seeds demo board on first access)
+- `PUT /api/board` - auth-required; replaces board JSON (fixed five column ids)
 
-Session: Starlette `SessionMiddleware`, cookie name `pm_session`, secret from `SESSION_SECRET` (dev default if unset). `get_current_username` in `auth.py` for future protected board routes.
+Session: Starlette `SessionMiddleware`, cookie name `pm_session`, secret from `SESSION_SECRET` (dev default if unset). `get_current_username` in `auth.py` for protected routes.
+
+## Database
+
+- SQLite at `backend/data/pm.db` by default; override with `DATABASE_PATH`
+- Schema: `users`, `boards` (see `docs/SCHEMA.md`); created if missing
+- Tests use a temp DB via `conftest.py`
 
 ## Run
 
