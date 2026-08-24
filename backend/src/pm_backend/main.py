@@ -1,8 +1,8 @@
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 
@@ -17,7 +17,26 @@ def _load_env() -> None:
 
 _load_env()
 
-STATIC_DIR = Path(__file__).resolve().parent / "static"
+_PACKAGE_STATIC = Path(__file__).resolve().parent / "static"
+
+
+def resolve_frontend_dir() -> Path:
+    env_dir = os.getenv("FRONTEND_DIR")
+    if env_dir:
+        return Path(env_dir)
+
+    docker_dir = Path(__file__).resolve().parents[2] / "frontend_out"
+    if docker_dir.is_dir():
+        return docker_dir
+
+    local_out = Path(__file__).resolve().parents[3] / "frontend" / "out"
+    if local_out.is_dir():
+        return local_out
+
+    return _PACKAGE_STATIC
+
+
+FRONTEND_DIR = resolve_frontend_dir()
 
 app = FastAPI(title="PM Backend")
 
@@ -32,12 +51,8 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
-
-
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+# API routes above; static frontend (Next export or hello fallback) at /
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 
 def run() -> None:

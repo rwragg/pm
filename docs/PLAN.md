@@ -47,7 +47,7 @@ Docker + FastAPI backend that serves a hello-world static page and a simple API,
 - [x] Load `.env` for future use (`OPENROUTER_API_KEY`; unused in Part 2)
 - [x] `scripts/` start + stop for Mac, Windows, Linux
 - [x] Update `backend/AGENTS.md` and `scripts/AGENTS.md`
-- [ ] User approval before Part 3
+- [x] User approval before Part 3
 
 ### Tests
 
@@ -56,8 +56,7 @@ Docker + FastAPI backend that serves a hello-world static page and a simple API,
 
 ### Status
 
-Implemented. Awaiting user approval before Part 3.
-
+Approved.
 ---
 
 ## Part 3: Add in Frontend
@@ -66,23 +65,34 @@ Implemented. Awaiting user approval before Part 3.
 
 Statically build the existing Next.js Kanban demo and serve it from FastAPI at `/` inside Docker.
 
-### Open questions (resolve in this part)
+### Decisions
 
-- Treat current `frontend/` as UI source of truth? (Default: **yes**.)
-- Card edit after create missing in demo. Add in this part? (Default: **yes**, minimal edit.)
+- Treat current `frontend/` as UI source of truth (**yes**)
+- Add minimal card edit in this part (**yes**)
+- Next `output: "export"`; Docker multi-stage builds frontend into `/app/frontend_out`; FastAPI serves it at `/`
 
 ### Checklist
 
-- [ ] Configure Next for static export
-- [ ] Docker build frontend; FastAPI serves at `/`
-- [ ] Keep unit + Playwright green
-- [ ] Resolve card-edit gap
+- [x] Configure Next for static export
+- [x] Docker build frontend; FastAPI serves at `/`
+- [x] Keep unit + Playwright green
+- [x] Resolve card-edit gap
+- [ ] User approval before Part 4
+
+### Tests
+
+- [x] `npm run test:unit` passes
+- [x] Playwright passes (including edit)
+- [x] Docker start: `/` shows Kanban Studio
+- [x] Backend pytest still passes
 
 ### Success criteria
 
 - Kanban demo at `/` in the container
 
----
+### Status
+
+Implemented. Awaiting user approval before Part 4.---
 
 ## Part 4: Fake user sign-in
 

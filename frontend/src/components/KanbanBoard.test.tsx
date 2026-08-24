@@ -36,11 +36,21 @@ describe("KanbanBoard", () => {
 
     expect(within(column).getByText("New card")).toBeInTheDocument();
 
+    const editButton = within(column).getByRole("button", {
+      name: /edit new card/i,
+    });
+    await userEvent.click(editButton);
+    const editTitle = within(column).getByLabelText("Card title");
+    await userEvent.clear(editTitle);
+    await userEvent.type(editTitle, "Edited card");
+    await userEvent.click(within(column).getByRole("button", { name: /^save$/i }));
+    expect(within(column).getByText("Edited card")).toBeInTheDocument();
+
     const deleteButton = within(column).getByRole("button", {
-      name: /delete new card/i,
+      name: /delete edited card/i,
     });
     await userEvent.click(deleteButton);
 
-    expect(within(column).queryByText("New card")).not.toBeInTheDocument();
+    expect(within(column).queryByText("Edited card")).not.toBeInTheDocument();
   });
 });
